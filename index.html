@@ -8429,6 +8429,15 @@ var RT_PN={n:"명사",v:"동사",i:"い형용사",na:"な형용사",adv:"부사"
 S.rt={sub:"scene",sid:null,fm:"formal",rd:true,ko:true,dir:"ko",wsc:"all",f:null,cf:"poten",cmode:"verb",cq:null,cpick:null,cscore:[0,0],
   hset:null,hi:null,hshow:false,hv:"",hfilt:false,msg:"",psc:"all",pmode:"pat",ssh:null};
 S.rtprog=LS.get("jp.rtprog",{});S.rthw=LS.get("jp.rthw",{});S.rtles=LS.get("jp.rtles",{});
+var RT_MIC=[];
+function rtMicBlock(cands,label){
+  if(!SR)return {b:"",r:""};
+  var i=RT_MIC.push(cands)-1,m=S.rt.mic,on=(S.micOn&&S.rt.micK===i),r="";
+  if(m&&m.k===i){
+    var col=m.res===2?"#2FA05E":(m.res===1?"#F0C560":"#F0A091"),msg=m.res===2?"좋아요! 거의 같아요":(m.res===1?"비슷해요. 한 번 더 천천히":"다시 한 번 말해 보세요");
+    r='<div class="why" style="margin-top:8px;border-color:'+col+'"><b style="color:'+col+'">'+esc(msg)+' · '+m.s+'%</b><br>들린 말: '+esc(m.t||"(못 들었어요)")+'</div>';}
+  return {b:'<button class="spk" style="flex:1;width:auto;height:auto;border-radius:6px;padding:9px 6px;font-size:18px'+(on?';border-color:#E4573D;color:#F0A091':'')+'" data-a="rtmic" data-v="'+i+'">'+(on?"● 듣는 중":"🎙 "+(label||"말하기"))+'</button>',r:r};
+}
 function rtSave(){LS.set("jp.rtprog",S.rtprog);LS.set("jp.rthw",S.rthw);}
 RT_DATA.scenes.forEach(function(x){x.id=("00"+x.id).slice(-3);});
 function rtScenes(){var o=RT_DATA.scenes.slice(),k;for(k in S.rtles)if(S.rtles.hasOwnProperty(k))o.push(S.rtles[k]);return o;}
@@ -8452,8 +8461,9 @@ function rtLine(sp,jp,kana,ko,showKo){
     if(kana&&kana!==jp)h+='<div style="font-size:19px;color:#8A9CBE;line-height:1.6">'+esc(kana)+'</div>';
     h+='<div class="vro mono" style="font-size:18px">'+esc(koPronS(kana||jp))+'</div>';}
   if(showKo&&ko)h+='<div style="font-size:21px;color:#F0C560;margin-top:4px">'+esc(ko)+'</div>';
+  var mb=rtMicBlock([jp,kana||jp]);
   h+='</div><div style="display:flex;gap:8px;margin-top:8px"><button class="spk" style="flex:1;width:auto;height:auto;border-radius:6px;padding:9px 6px;font-size:18px" data-a="say" data-v="'+esc(sayText(jp,kana))+'">▶ 듣기</button>'+
-     '<button class="spk" style="flex:1;width:auto;height:auto;border-radius:6px;padding:9px 6px;font-size:18px" data-a="sayslow" data-v="'+esc(sayText(jp,kana))+'">🐢 천천히</button></div></div>';
+     '<button class="spk" style="flex:1;width:auto;height:auto;border-radius:6px;padding:9px 6px;font-size:18px" data-a="sayslow" data-v="'+esc(sayText(jp,kana))+'">🐢 천천히</button>'+mb.b+'</div>'+mb.r+'</div>';
   return h;
 }
 function rtSubs(){
@@ -8462,6 +8472,7 @@ function rtSubs(){
   return h+'</div>';
 }
 function viewRt(){
+  RT_MIC=[];
   var h=rtSubs(),s=S.rt.sub;
   if(S.rt.msg){h+='<div class="why" style="margin-bottom:12px">'+esc(S.rt.msg)+'</div>';}
   if(s==="scene")return h+(S.rt.sid?rtSceneView():rtSceneList());
@@ -8505,11 +8516,12 @@ function rtSceneView(){
   var v=sc.vocab||[];
   if(v.length){h+='<div class="tag mono" style="margin-top:18px">단어 '+v.length+'개</div>';
     for(i=0;i<v.length;i++){
+      var vmb=rtMicBlock([v[i][0],v[i][1]]),vmi=RT_MIC.length-1;
       h+='<div class="vrow"><div class="vmain">'+(v[i][0]!==v[i][1]?'<div class="vread">'+esc(v[i][1])+'</div>':"")+
          '<div class="vjp" style="font-size:34px">'+esc(v[i][0])+'</div><div class="vko">'+esc(v[i][2])+
          ' <span class="mono" style="font-size:14px;color:#9CC4FF">'+esc(RT_PN[v[i][3]]||"")+'</span></div>'+
-         '<div class="vro mono">'+esc(koPron(v[i][1]))+'</div></div>'+
-         '<button class="spk vspk" data-a="say" data-v="'+esc(sayText(v[i][0],v[i][1]))+'">▶</button></div>';}
+         '<div class="vro mono">'+esc(koPron(v[i][1]))+'</div>'+vmb.r+'</div>'+
+         '<button class="spk vspk" data-a="say" data-v="'+esc(sayText(v[i][0],v[i][1]))+'">▶</button>'+(SR?'<button class="spk vspk'+((S.micOn&&S.rt.micK===vmi)?'':'')+'" data-a="rtmic" data-v="'+vmi+'">🎙</button>':"")+'</div>';}
     h+='<div class="row"><button class="btn main" data-a="rtword" data-v="'+esc(sc.id)+'">이 장면 단어 외우기</button></div>'+
        '<div class="row"><button class="btn" data-a="rtsendmy" data-v="'+esc(sc.id)+'">내 단어로 보내기 (읽기 한 편·변형 문장에 사용)</button></div>';}
   return h;
@@ -8530,12 +8542,15 @@ function rtFlashView(back){
   h+='<div class="note">'+esc(f.title)+' · '+(f.i+1)+' / '+f.items.length+'</div>';
   h+='<div class="card" style="margin-top:8px;text-align:center">';
   if(f.dir==="jp"){
+    var jmb=rtMicBlock([it.jp,it.kana||it.jp],"따라 말하기");
     h+='<div class="tag mono">일본어 → 뜻</div>'+rtPron(it.jp,it.kana)+'<div style="font-size:40px;font-weight:900;line-height:1.4">'+esc(it.jp)+'</div>'+
-       '<div class="row" style="justify-content:center"><button class="spk vspk" data-a="say" data-v="'+esc(sayText(it.jp,it.kana))+'">▶</button></div>';
+       '<div class="row" style="justify-content:center"><button class="spk vspk" data-a="say" data-v="'+esc(sayText(it.jp,it.kana))+'">▶</button></div><div class="row" style="justify-content:center">'+jmb.b+'</div>'+jmb.r;
     if(f.show)h+='<div class="vko" style="font-size:32px;margin-top:12px">'+esc(it.ko)+'</div><div class="vro mono">'+esc(koPron(it.kana||it.jp))+'</div>';
   }else{
     h+='<div class="tag mono">'+esc(it.label||"일본어로 말해 보세요")+'</div><div style="font-size:'+(it.ko.length>14?24:32)+'px;font-weight:800;line-height:1.5;color:#F0C560">'+esc(it.ko)+'</div>';
     if(it.hint)h+='<div class="note">'+esc(it.hint)+'</div>';
+    var fmb=rtMicBlock([it.jp,it.kana||it.jp],"말해 보기");
+    h+='<div class="row" style="justify-content:center">'+fmb.b+'</div>'+fmb.r;
     if(f.show){
       h+='<div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px">'+rtPron(it.jp,it.kana)+
          '<div style="font-size:'+(it.jp.length>12?27:40)+'px;font-weight:900;line-height:1.45">'+esc(it.jp)+'</div>'+
@@ -8633,7 +8648,8 @@ function rtConjView(){
     h+='<button class="'+cl+'" data-a="rtcpick" data-v="'+i+'"><b>'+esc(o.jp)+'</b>'+(o.kana!==o.jp?'<span class="optk">'+esc(o.kana)+'</span>':"")+'</button>';}
   if(S.rt.cpick!==null){
     h+='<div class="why" style="margin-top:12px"><b>'+esc(q.ans.jp)+'</b>'+(q.ans.kana!==q.ans.jp?'（'+esc(q.ans.kana)+'）':"")+' · '+esc(koPron(q.ans.kana))+'<br>'+esc(q.w.jp)+' → '+esc(q.ans.jp)+'</div>'+
-       '<div class="row"><button class="spk vspk" data-a="say" data-v="'+esc(sayText(q.ans.jp,q.ans.kana))+'">▶</button><button class="btn go" data-a="rtcnext">다음 문제</button></div>';}
+       (function(){var cm=rtMicBlock([q.ans.jp,q.ans.kana],"정답 따라 말하기");return '<div class="row"><button class="spk vspk" data-a="say" data-v="'+esc(sayText(q.ans.jp,q.ans.kana))+'">▶</button>'+cm.b+'</div>'+cm.r;})()+
+       '<div class="row"><button class="btn go" data-a="rtcnext">다음 문제</button></div>';}
   return h;
 }
 /* ---------- 패턴 ---------- */
@@ -8690,10 +8706,11 @@ function rtHwItem(sets){
   h+='<div class="card" style="margin-top:8px"><div class="tag mono">일본어로 써 보세요 (정중체)</div><div style="font-size:28px;font-weight:800;line-height:1.5;color:#F0C560">'+esc(it.ko)+'</div>'+
      (it.hint?'<div class="note">힌트: '+esc(it.hint)+'</div>':"")+
      '<textarea class="ansbox" id="rthwin" rows="3" placeholder="여기에 일본어로 써 보세요" '+(S.rt.hshow?'readonly':'')+'>'+esc(S.rt.hv)+'</textarea></div>';
-  if(!S.rt.hshow){h+='<div class="row"><button class="btn main" data-a="rthwcheck">정답 확인</button></div>';return h;}
+  if(!S.rt.hshow){h+='<div class="row"><button class="btn main" data-a="rthwcheck">정답 확인</button>'+(SR?'<button class="btn" data-a="rthwmic">'+((S.micOn)?"● 듣는 중":"🎙 말해서 쓰기")+'</button>':"")+'</div>';return h;}
+  var hmb=rtMicBlock([it.jp,it.kana||it.jp],"모범 답안 따라 말하기");
   h+='<div class="card" style="margin-top:10px;border-color:#2FA05E"><div class="tag mono">모범 답안</div>'+rtPron(it.jp,it.kana)+
      '<div style="font-size:30px;font-weight:900;line-height:1.5">'+esc(it.jp)+'</div><div class="vro mono" style="font-size:19px">'+esc(koPronS(it.kana||it.jp))+'</div>'+
-     '<div class="row"><button class="spk vspk" data-a="say" data-v="'+esc(sayText(it.jp,it.kana))+'">▶</button><button class="spk vspk" data-a="sayslow" data-v="'+esc(sayText(it.jp,it.kana))+'">🐢</button></div>'+
+     '<div class="row"><button class="spk vspk" data-a="say" data-v="'+esc(sayText(it.jp,it.kana))+'">▶</button><button class="spk vspk" data-a="sayslow" data-v="'+esc(sayText(it.jp,it.kana))+'">🐢</button>'+hmb.b+'</div>'+hmb.r+
      (it.by==="claude"?'<div class="note">※ 이 답안은 Claude가 쓴 것이에요. 선생님 답과 다르면 선생님 답이 맞아요.</div>':"")+'</div>'+
      '<div class="row"><button class="btn" style="border-color:#7A3A32;color:#F0A091" data-a="rthwres" data-v="ng">틀렸어요</button><button class="btn go" data-a="rthwres" data-v="ok">맞았어요</button></div>';
   return h;
@@ -8748,6 +8765,17 @@ function rtSendMy(sid){
 }
 function rtAct(a,v){
   var f;
+  if(a==="rtmic"){
+    var mi=parseInt(v,10),cands=RT_MIC[mi];if(!cands)return;
+    S.rt.micK=mi;
+    listen(function(alts){var r=judgeVoice(alts,cands);S.rt.mic={k:mi,res:r.res,t:r.text||alts[0]||"",s:r.score};
+      if(S.rt.f&&!S.rt.f.show&&!S.rt.f.done)S.rt.f.show=true;render();});
+    return;}
+  if(a==="rthwmic"){
+    var te=document.getElementById("rthwin");if(te)S.rt.hv=te.value;
+    listen(function(alts){S.rt.hv=(S.rt.hv?S.rt.hv+" ":"")+(alts[0]||"");render();});
+    return;}
+  S.rt.mic=null;
   S.rt.msg=(a==="rtsub"||a==="rtopen"||a==="rtback")?"":S.rt.msg;
   if(a==="rtsub"){S.rt.sub=v;S.rt.f=null;S.rt.msg="";S.rt.sid=(v==="scene")?S.rt.sid:null;S.rt.hset=null;S.rt.hi=null;}
   else if(a==="rtopen"){S.rt.sid=v;}
@@ -8932,7 +8960,7 @@ document.addEventListener("click",function(ev){
   if(el.tagName==="SELECT")return;
   unlockAudio();
 
-  if(a.indexOf("rt")===0&&/^rt(sub|open|back|fm|rd|ko|dir|word|wgo|pgo|test|pmode|csent|fshow|fok|fng|fagain|fend|cmode|cf|cpick|cnext|hw[a-z]*|hfilt|addgo|del|sendmy)$/.test(a)){rtAct(a,v);return;}
+  if(a.indexOf("rt")===0&&/^rt(sub|open|back|fm|rd|ko|dir|word|wgo|pgo|test|pmode|csent|fshow|fok|fng|fagain|fend|cmode|cf|cpick|cnext|mic|hw[a-z]*|hfilt|addgo|del|sendmy)$/.test(a)){rtAct(a,v);return;}
   if(a==="diag"){soundCheck();return;}
   if(a==="gcopen"){S.gc=true;S.gcIdx=parseInt(v,10);window.scrollTo(0,0);render();return;}
   if(a==="gko"){S.gKo=!S.gKo;render();return;}
@@ -9479,7 +9507,7 @@ function syncInit(){
   });
 }
 function syncCard(){
-  var h='<div class="card" style="margin-top:14px"><div class="tag mono">기기 연동 · 백업 · 버전 12/22-B (수업·리얼톡)</div>';
+  var h='<div class="card" style="margin-top:14px"><div class="tag mono">기기 연동 · 백업 · 버전 12/22-C (수업·마이크)</div>';
   if(!FB_CONFIG){
     h+='<div class="body">자동 연동은 <b>아직 꺼져 있습니다</b>. 설정을 마치면 폰·PC·태블릿이 같은 기록을 씁니다.</div>';
   }else if(!SYNC.user){
