@@ -8994,7 +8994,7 @@ S.n4d=LS.get("jp.n4",{});
 S.n4s=LS.get("jp.n4s",{});
 S.n4u={sub:"list",rd:true,ko:true,kj:true,msg:"",paste:"",pdate:"",
   scope:"today",cf:"all",cq:null,cres:null,cin:"",cok:0,cng:0,lastc:"",
-  qmode:"read",qtoday:false,qq:null,qres:null,qpick:null,qin:"",qok:0,qng:0,lastq:""};
+  qmode:"read",qtoday:false,qq:null,qres:null,qpick:null,qin:"",qok:0,qng:0,lastq:"",pm:null,pk:""};
 
 function n4Day(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
 function n4NormDate(s){
@@ -9177,15 +9177,35 @@ function n4KjHtml(kj,sz){
 function n4Verdict(res){
   return res===2?'<span class="verdict" style="color:#7ED9A6">정답!</span>':(res===1?'<span class="verdict" style="color:#F0C560">거의 맞았어요</span>':'<span class="verdict" style="color:#F0A091">오답</span>');
 }
+/* 따라 말하기: 들은 말을 정답과 비교해 알려 줍니다 */
+function n4PmCands(k){
+  var u=S.n4u,e;
+  if(k==="c")return u.cq?[u.cq.ans.jp,u.cq.ans.kana]:null;
+  if(k==="q")return u.qq?[u.qq.w.jp,u.qq.w.kana]:null;
+  if(k.indexOf("w|")===0){e=S.n4d[k.slice(2)];return e?[e.jp,e.kana||e.jp]:null;}
+  return null;
+}
+function n4PmBlock(k,label,icon){
+  if(!SR)return {b:"",r:""};
+  var u=S.n4u,m=u.pm,on=(S.micOn&&u.pk===k),r="",b,col,msg;
+  if(m&&m.k===k){
+    col=m.res===2?"#2FA05E":(m.res===1?"#F0C560":"#F0A091");
+    msg=m.res===2?"좋아요! 거의 같아요":(m.res===1?"비슷해요. 한 번 더 천천히":"다시 한 번 말해 보세요");
+    r='<div class="why" style="margin-top:8px;border-color:'+col+'"><b style="color:'+col+'">'+esc(msg)+' · '+m.s+'%</b><br>들린 말: '+esc(m.t||"(못 들었어요)")+'</div>';
+  }
+  if(icon)b='<button class="spk vspk"'+(on?' style="border-color:#E4573D;color:#F0A091"':'')+' data-a="n4pm" data-v="'+esc(k)+'">'+(on?"●":"🎙")+'</button>';
+  else b='<button class="btn" data-a="n4pm" data-v="'+esc(k)+'">'+(on?"● 듣는 중":"🎙 "+label)+'</button>';
+  return {b:b,r:r};
+}
 function n4RowHtml(w){
-  var u=S.n4u,h='<div class="vrow"><div class="vmain">';
+  var u=S.n4u,pmb=n4PmBlock("w|"+w.id,"",true),h='<div class="vrow"><div class="vmain">';
   if(u.rd&&w.kana!==w.jp)h+='<div class="vread">'+esc(w.kana)+'</div>';
   h+='<div class="vjp" style="font-size:34px">'+esc(w.jp)+'</div>';
   if(u.ko)h+='<div class="vko">'+esc(w.ko)+' <span class="mono" style="font-size:14px;color:#9CC4FF">'+esc(n4PosLabel(w))+'</span></div>';
   if(u.rd)h+='<div class="vro mono">'+esc(koPron(w.kana))+'</div>';
   if(u.kj)h+=n4KjHtml(w.kj,18);
-  h+='</div><button class="spk vspk" data-a="say" data-v="'+esc(sayText(w.jp,w.kana))+'">▶</button>'+
-     '<button class="spk vspk" style="border-color:#7A3A32;color:#F0A091" data-a="n4del" data-v="'+esc(w.id)+'">✕</button></div>';
+  h+='</div><button class="spk vspk" data-a="say" data-v="'+esc(sayText(w.jp,w.kana))+'">▶</button>'+pmb.b+
+     '<button class="spk vspk" style="border-color:#7A3A32;color:#F0A091" data-a="n4del" data-v="'+esc(w.id)+'">✕</button></div>'+pmb.r;
   return h;
 }
 function n4ViewList(){
@@ -9227,12 +9247,14 @@ function n4ViewConj(){
   if(!done){
     h+='<input class="ansbox" id="n4ans" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="일본어로 입력 (히라가나만 써도 돼요)">'+
        '<div class="row"><button class="btn go" data-a="n4csub">확인</button></div>'+
-       '<div class="row"><button class="btn" data-a="n4cskip">모르겠어요</button></div>';
+       '<div class="row">'+micBtn("n4cmic")+'<button class="btn" data-a="n4cskip">모르겠어요</button></div>';
   }else{
+    var pmc=n4PmBlock("c","따라 말하기");
     h+='<div class="why" style="margin-top:12px">'+n4Verdict(u.cres)+(u.cin?' · 내 답: '+esc(u.cin):'')+'<br><b style="font-size:30px">'+esc(q.ans.jp)+'</b>'+
        (q.ans.kana!==q.ans.jp?'（'+esc(q.ans.kana)+'）':"")+'<br><span class="mono">'+esc(koPron(q.ans.kana))+'</span><br>'+
        esc(w.jp)+' → '+esc(q.ans.jp)+'<br><span style="color:#F0C560">'+esc(n4Rule(w,q.form))+'</span></div>'+
        '<div class="row"><button class="spk vspk" data-a="say" data-v="'+esc(sayText(q.ans.jp,q.ans.kana))+'">▶</button></div>'+
+       (pmc.b?'<div class="row">'+pmc.b+'</div>'+pmc.r:'')+
        '<div class="row"><button class="btn go" data-a="n4cnext">다음 문제</button></div>';
   }
   return h;
@@ -9260,13 +9282,15 @@ function n4ViewQuiz(){
   }else if(!done){
     h+='<input class="ansbox" id="n4ans" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="일본어로 입력">'+
        '<div class="row"><button class="btn go" data-a="n4qsub">확인</button></div>'+
-       '<div class="row"><button class="btn" data-a="n4qskip">모르겠어요</button></div>';
+       '<div class="row">'+micBtn("n4qmic")+'<button class="btn" data-a="n4qskip">모르겠어요</button></div>';
   }
   if(done){
+    var pmq=n4PmBlock("q","따라 말하기");
     h+='<div class="why" style="margin-top:12px">'+n4Verdict(u.qres)+(q.mode!=="mean"&&u.qin?' · 내 답: '+esc(u.qin):'')+'<br><b style="font-size:30px">'+esc(w.jp)+'</b>'+
        (w.kana!==w.jp?'（'+esc(w.kana)+'）':"")+'<br><span class="mono">'+esc(koPron(w.kana))+'</span><br>'+esc(w.ko)+
        ' <span class="mono" style="font-size:14px;color:#9CC4FF">'+esc(n4PosLabel(w))+'</span>'+n4KjHtml(w.kj,18)+'</div>'+
        '<div class="row"><button class="spk vspk" data-a="say" data-v="'+esc(sayText(w.jp,w.kana))+'">▶</button></div>'+
+       (pmq.b?'<div class="row">'+pmq.b+'</div>'+pmq.r:'')+
        '<div class="row"><button class="btn go" data-a="n4qnext">다음 문제</button></div>';
   }
   return h;
@@ -9276,6 +9300,8 @@ function viewN4(){
   for(i=0;i<subs.length;i++)h+='<button data-on="'+(u.sub===subs[i][0]?1:0)+'" data-a="n4sub" data-v="'+subs[i][0]+'">'+subs[i][1]+'</button>';
   h+='</div>';
   if(u.msg)h+='<div class="why" style="margin-bottom:12px">'+esc(u.msg)+'</div>';
+  if(S.micOn)h+='<div class="note" style="margin:0 0 10px">듣는 중… 일본어로 말해 보세요.</div>';
+  else h+=micNote();
   if(u.sub==="conj")return h+n4ViewConj();
   if(u.sub==="quiz")return h+n4ViewQuiz();
   if(u.sub==="add")return h+n4ViewAdd();
@@ -9307,7 +9333,7 @@ function n4Submit(kind){
 }
 function n4Act(a,v){
   var u=S.n4u,sc=false,e;
-  if(a==="n4sub"){u.sub=v;u.msg="";u.cq=null;u.qq=null;u.cres=null;u.qres=null;sc=true;}
+  if(a==="n4sub"){u.sub=v;u.msg="";u.cq=null;u.qq=null;u.cres=null;u.qres=null;u.pm=null;S.micErr="";sc=true;}
   else if(a==="n4rd"){u.rd=!u.rd;}
   else if(a==="n4ko"){u.ko=!u.ko;}
   else if(a==="n4kj"){u.kj=!u.kj;}
@@ -9323,7 +9349,39 @@ function n4Act(a,v){
     if(!u.cq||u.cres!==null)return;
     u.cin="";u.cres=0;u.cng++;render();say(sayText(u.cq.ans.jp,u.cq.ans.kana));return;
   }
-  else if(a==="n4cnext"){u.cq=null;u.cres=null;sc=true;}
+  else if(a==="n4cmic"){
+    if(!u.cq||u.cres!==null)return;
+    var cq=u.cq;
+    listen(function(alts){
+      if(u.cq!==cq||u.cres!==null)return;
+      var r=judgeVoice(alts,[cq.ans.jp,cq.ans.kana]);
+      u.cin=(r.text||alts[0]||"")+" (음성 "+r.score+"점)";u.cres=r.res;if(r.res===2)u.cok++;else u.cng++;
+      try{dayBump("drill");}catch(e1){}
+      render();say(sayText(cq.ans.jp,cq.ans.kana));
+    });
+    return;
+  }
+  else if(a==="n4qmic"){
+    if(!u.qq||u.qres!==null||u.qq.mode==="mean")return;
+    var qq=u.qq;
+    listen(function(alts){
+      if(u.qq!==qq||u.qres!==null)return;
+      var r=judgeVoice(alts,[qq.w.jp,qq.w.kana]);
+      u.qin=(r.text||alts[0]||"")+" (음성 "+r.score+"점)";u.qres=r.res;if(r.res===2)u.qok++;else u.qng++;
+      n4Grade(qq.w.id,r.res===2);render();say(sayText(qq.w.jp,qq.w.kana));
+    });
+    return;
+  }
+  else if(a==="n4pm"){
+    var cands=n4PmCands(v);if(!cands)return;
+    u.pk=v;
+    listen(function(alts){
+      var r=judgeVoice(alts,cands);
+      u.pm={k:v,res:r.res,t:r.text||alts[0]||"",s:r.score};render();
+    });
+    return;
+  }
+  else if(a==="n4cnext"){u.cq=null;u.cres=null;u.pm=null;sc=true;}
   else if(a==="n4qmode"){u.qmode=v;u.qq=null;u.qok=0;u.qng=0;}
   else if(a==="n4qtoday"){u.qtoday=!u.qtoday;u.qq=null;}
   else if(a==="n4qsub"){n4Submit("q");return;}
@@ -9337,7 +9395,7 @@ function n4Act(a,v){
     u.qpick=ix;u.qres=okp?2:0;if(okp)u.qok++;else u.qng++;
     n4Grade(u.qq.w.id,okp);render();say(sayText(u.qq.w.jp,u.qq.w.kana));return;
   }
-  else if(a==="n4qnext"){u.qq=null;u.qres=null;u.qpick=null;sc=true;}
+  else if(a==="n4qnext"){u.qq=null;u.qres=null;u.qpick=null;u.pm=null;sc=true;}
   if(sc)window.scrollTo(0,0);
   render();
 }
