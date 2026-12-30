@@ -8322,6 +8322,7 @@ function viewHome(){
   h+='<div class="card" style="margin-bottom:12px">'+
      '<div class="tag mono">오늘 할 일 · '+todayStr()+'</div>'+
 
+     rtHomeRows()+
      '<div class="todo'+(rem.length?"":" ok")+'">'+
        '<span class="n">1</span>'+
        '<span class="t"><b>단어 외우기</b>'+
@@ -8331,7 +8332,6 @@ function viewHome(){
        '<button class="btn sm" data-a="goto" data-v="vocab:today">'+(rem.length?"이어서":"다시")+'</button>'+
      '</div>'+
 
-     n4HomeRow()+
      '<div class="todo'+(ds.drill>=10?" ok":"")+'">'+
        '<span class="n">2</span>'+
        '<span class="t"><b>문법 · 변형 훈련</b>'+
@@ -8359,6 +8359,7 @@ function viewHome(){
          '<i>일본어로 말해 보기</i></span>'+
          '<button class="btn sm" data-a="goto" data-v="talk:spk">말하기</button></div>';})()+
 
+     n4HomeRow()+
      '<div class="todo'+(wk>=10?"":" dim")+'">'+
        '<span class="n">4</span>'+
        '<span class="t"><b>주간 재테스트</b>'+
@@ -8440,6 +8441,79 @@ function rtMicBlock(cands,label){
   return {b:'<button class="spk" style="flex:1;width:auto;height:auto;border-radius:6px;padding:9px 6px;font-size:18px'+(on?';border-color:#E4573D;color:#F0A091':'')+'" data-a="rtmic" data-v="'+i+'">'+(on?"● 듣는 중":"🎙 "+(label||"말하기"))+'</button>',r:r};
 }
 function rtSave(){LS.set("jp.rtprog",S.rtprog);LS.set("jp.rthw",S.rthw);}
+/* ===== 12/30 리얼톡 수업 (장면 012·013) + 문장 만들기 + 새 변형 ===== */
+var RT_L1230={"scenes": [{"id": 12, "theme": "약속④", "title": "10分くらい遅れそうです。", "titleKana": "じゅっぷんくらいおくれそうです。", "ko": "10분 정도 늦을 것 같아요.", "page": "34-35", "formal": [{"sp": "吉田", "jp": "すみません、10分くらい遅れそうです。", "kana": "すみません、じゅっぷんくらいおくれそうです。", "ko": "미안해요. 10분 정도 늦을 것 같아요."}, {"sp": "李", "jp": "あ、わかりました。", "kana": "あ、わかりました。", "ko": "아, 알겠습니다."}, {"sp": "吉田", "jp": "寒いので、カフェに入っていてください。", "kana": "さむいので、カフェにはいっていてください。", "ko": "추우니까 카페에 들어가 있어 주세요."}, {"sp": "李", "jp": "大丈夫です、待ちます。", "kana": "だいじょうぶです、まちます。", "ko": "괜찮습니다. 기다리겠습니다."}, {"sp": "吉田", "jp": "ごめんなさい。", "kana": "ごめんなさい。", "ko": "죄송합니다."}], "casual": [{"sp": "吉田", "jp": "ごめん、10分くらい遅れそう。", "kana": "ごめん、じゅっぷんくらいおくれそう。", "ko": "미안, 10분 정도 늦을 것 같아."}, {"sp": "李", "jp": "あ、わかった。", "kana": "あ、わかった。", "ko": "아, 알았어."}, {"sp": "吉田", "jp": "寒いから、カフェに入っていて。", "kana": "さむいから、カフェにはいっていて。", "ko": "추우니까 카페에 들어가 있어."}, {"sp": "李", "jp": "大丈夫、待つよ。", "kana": "だいじょうぶ、まつよ。", "ko": "괜찮아. 기다릴게."}, {"sp": "吉田", "jp": "ごめんね。", "kana": "ごめんね。", "ko": "미안해."}], "patterns": [{"p": "〜くらい遅れそうです", "m": "~정도 늦을 것 같아요 (앞에 시간을 넣어요)", "ex": [["15分くらい遅れそうです。", "じゅうごふんくらいおくれそうです。", "15분 정도 늦을 것 같아요."], ["1時間くらい遅れそう。", "いちじかんくらいおくれそう。", "1시간 정도 늦을 것 같아."], ["十分くらい遅れそうです。", "じゅっぷんくらいおくれそうです。", "10분 정도 늦을 것 같아요."]]}, {"p": "〜ていてください", "m": "~하고 있어 주세요 (그 상태 그대로 있어 주세요) / 친구에게는 〜ていて", "ex": [["注文していてください。", "ちゅうもんしていてください。", "주문하고 있으세요."], ["先に座っていて。", "さきにすわっていて。", "먼저 앉아 있어. (친한 사이에는 ください 생략)"], ["ここで待っていてください。", "ここでまっていてください。", "여기서 기다리고 있어 주세요."]]}, {"p": "〜ので / 〜から (이유)", "m": "~니까 (ので=정중·이므로, から=친구 사이·~잖아)", "ex": [["寒いので、カフェに入っていてください。", "さむいので、カフェにはいっていてください。", "추우니까 카페에 들어가 있어 주세요."], ["寒いから、カフェに入っていて。", "さむいから、カフェにはいっていて。", "추우니까 카페에 들어가 있어."]]}], "vocab": [["遅れる", "おくれる", "늦다, 지각하다", "v"], ["〜くらい", "〜くらい", "~정도, ~쯤", "expr"], ["〜そうだ", "〜そうだ", "~할 것 같다", "expr"], ["待つ", "まつ", "기다리다", "v"], ["入る", "はいる", "들어가다, 들어오다", "v"], ["寒い", "さむい", "춥다", "i"], ["〜ので", "〜ので", "~이니까, ~이므로 (정중)", "expr"], ["〜から", "〜から", "~니까, ~잖아", "expr"], ["だから", "だから", "그러니까", "adv"], ["大丈夫", "だいじょうぶ", "괜찮음", "na"], ["わかりました", "わかりました", "알겠습니다", "expr"], ["わかる", "わかる", "이해하다, 알다", "v"], ["知る", "しる", "(지식·정보를) 알다", "v"], ["座る", "すわる", "앉다", "v"], ["先に", "さきに", "먼저", "adv"], ["ごめんなさい", "ごめんなさい", "미안합니다", "expr"], ["ごめん", "ごめん", "미안 (반말)", "expr"], ["〜てください", "〜てください", "~해 주세요", "expr"], ["〜ている", "〜ている", "~하고 있다", "expr"], ["ドタキャン", "ドタキャン", "직전 취소, 노쇼", "n"], ["キャンセル", "キャンセル", "취소(캔슬)", "n"], ["10分前行動", "じゅっぷんまえこうどう", "10분 전 행동 (약속보다 일찍 도착하는 미덕)", "n"], ["飲む", "のむ", "마시다", "v"], ["泳ぐ", "およぐ", "수영하다", "v"], ["運動する", "うんどうする", "운동하다", "v"], ["見る", "みる", "보다", "v"], ["水泳", "すいえい", "수영", "n"], ["お店", "おみせ", "가게", "n"], ["コーヒーショップ", "コーヒーショップ", "커피숍", "n"], ["イタリアン", "イタリアン", "이탈리아 요리, 이탈리안", "n"], ["レストラン", "レストラン", "레스토랑", "n"], ["ジム", "ジム", "헬스장", "n"], ["プール", "プール", "수영장", "n"], ["レッスン", "レッスン", "레슨", "n"], ["五分", "ごふん", "5분", "n"], ["十分", "じゅっぷん", "10분", "n"], ["二十分", "にじゅっぷん", "20분", "n"], ["三十分", "さんじゅっぷん", "30분", "n"], ["一時間", "いちじかん", "1시간", "n"]]}, {"id": 13, "theme": "장소 묻기", "title": "トイレはどこですか。", "titleKana": "トイレはどこですか。", "ko": "화장실은 어디죠?", "page": "36-37", "formal": [{"sp": "李 (シーン①)", "jp": "すみません。時計売り場はどこですか。", "kana": "すみません。とけいうりばはどこですか。", "ko": "실례합니다. 시계 매장은 어디인가요?"}, {"sp": "受付", "jp": "4階でございます。あちらにエスカレーターがございます。", "kana": "よんかいでございます。あちらにエスカレーターがございます。", "ko": "4층입니다. 저쪽에 에스컬레이터가 있습니다."}, {"sp": "李", "jp": "4階ですね。どうも。", "kana": "よんかいですね。どうも。", "ko": "4층이군요. 고맙습니다."}, {"sp": "李 (シーン②)", "jp": "すみません。トイレはどこですか。", "kana": "すみません。トイレはどこですか。", "ko": "실례해요. 화장실이 어디죠?"}, {"sp": "店員", "jp": "お手洗いは、ここをまっすぐ行って、右にございます。", "kana": "おてあらいは、ここをまっすぐいって、みぎにございます。", "ko": "화장실은 여기로 곧장 가서 오른쪽에 있습니다."}, {"sp": "李", "jp": "ありがとうございます。", "kana": "ありがとうございます。", "ko": "고마워요."}], "casual": [], "patterns": [{"p": "〜はどこですか", "m": "~은 어디입니까? (장소 묻기)", "ex": [["韓国語のパンフレットはどこですか。", "かんこくごのパンフレットはどこですか。", "한국어 팜플렛은 어디에 있어요?"], ["他の色はどこですか。", "ほかのいろはどこですか。", "다른 색은 어디에 있어요?"], ["ジムはどこですか。", "ジムはどこですか。", "헬스장은 어디입니까?"]]}, {"p": "〜にございます (=〜にあります)", "m": "~에 있습니다 (あります의 정중한 말)", "ex": [["2階にございます。", "にかいにございます。", "2층에 있습니다."], ["こちらにございます。", "こちらにございます。", "여기에 있습니다."], ["ジムは三階にございます。", "ジムはさんがいにございます。", "헬스장은 3층에 있습니다."]]}, {"p": "〜でございます (=〜です)", "m": "~입니다 (です의 정중한 말) ※ございます와 헷갈리지 않게!", "ex": [["4階でございます。", "よんかいでございます。", "4층입니다."], ["あちらでございます。", "あちらでございます。", "저쪽입니다."]]}, {"p": "この / あの / どの", "m": "이 / 저 / 어느(어떤) — 뒤에 명사가 와요", "ex": [["このお店はどこですか。", "このおみせはどこですか。", "이 가게는 어디예요?"], ["あの店はどこですか。", "あのみせはどこですか。", "저 가게는 어디예요?"], ["どの店ですか。", "どのみせですか。", "어느 가게예요?"]]}], "vocab": [["時計", "とけい", "시계", "n"], ["売る", "うる", "팔다", "v"], ["売り場", "うりば", "매장, 파는 곳", "n"], ["〜階", "〜かい", "~층 (건물의)", "n"], ["〜でございます", "〜でございます", "~입니다 (정중어)", "expr"], ["ございます", "ございます", "있습니다 (정중어)", "expr"], ["あちら", "あちら", "저쪽", "n"], ["こちら", "こちら", "이쪽, 여기", "n"], ["エスカレーター", "エスカレーター", "에스컬레이터", "n"], ["受付", "うけつけ", "접수대, 안내 데스크", "n"], ["どうも", "どうも", "고맙습니다, 미안합니다 (상황에 따라)", "expr"], ["どこ", "どこ", "어디", "n"], ["トイレ", "トイレ", "화장실", "n"], ["お手洗い", "おてあらい", "화장실 (정중한 말)", "n"], ["ここ", "ここ", "여기", "n"], ["まっすぐ", "まっすぐ", "곧장, 똑바로", "adv"], ["行く", "いく", "가다", "v"], ["右", "みぎ", "오른쪽", "n"], ["左", "ひだり", "왼쪽", "n"], ["この", "この", "이 (+명사)", "expr"], ["あの", "あの", "저 (+명사)", "expr"], ["どの", "どの", "어느, 어떤 (+명사)", "expr"], ["パンフレット", "パンフレット", "팜플렛", "n"], ["グルメ", "グルメ", "맛집, 미식", "n"], ["デパ地下", "でぱちか", "백화점 지하 식품 매장 (デパート+地下)", "n"], ["ありがたい", "ありがたい", "고맙다 (필기)", "i"], ["一階", "いっかい", "1층", "n"], ["二階", "にかい", "2층", "n"], ["三階", "さんがい", "3층", "n"], ["四階", "よんかい", "4층", "n"], ["地下一階", "ちかいっかい", "지하 1층", "n"]]}], "homework_set": {"id": "hw-1230", "title": "12/30 문형 연습 작문 숙제 (커피·이탈리안·운동)", "patterns": ["〜くらい遅れそうです", "〜ていてください", "〜はどこですか", "〜にございます"], "answers_by": "Claude가 작성한 모범 답안 (선생님 답안이 아님 — 수업에서 확인 필요)", "items": [{"no": 1, "ko": "미안해요, 10분 정도 늦을 것 같아요.", "hint": "十分 / 遅れる→遅れ+そうです", "jp": "すみません、十分くらい遅れそうです。", "kana": "すみません、じゅっぷんくらいおくれそうです。", "by": "claude"}, {"no": 2, "ko": "15분 정도 늦을 것 같아요.", "hint": "十五分", "jp": "十五分くらい遅れそうです。", "kana": "じゅうごふんくらいおくれそうです。", "by": "claude"}, {"no": 3, "ko": "(친구에게) 1시간 정도 늦을 것 같아.", "hint": "一時間 / 반말", "jp": "一時間くらい遅れそう。", "kana": "いちじかんくらいおくれそう。", "by": "claude"}, {"no": 4, "ko": "카페에 20분 정도 늦을 것 같아요.", "hint": "カフェ / 二十分", "jp": "カフェに二十分くらい遅れそうです。", "kana": "カフェににじゅっぷんくらいおくれそうです。", "by": "claude"}, {"no": 5, "ko": "헬스장에 30분 정도 늦을 것 같아요.", "hint": "ジム / 三十分", "jp": "ジムに三十分くらい遅れそうです。", "kana": "ジムにさんじゅっぷんくらいおくれそうです。", "by": "claude"}, {"no": 6, "ko": "여기서 기다려 주세요. (기다리고 있어 주세요)", "hint": "待つ→待って", "jp": "ここで待っていてください。", "kana": "ここでまっていてください。", "by": "claude"}, {"no": 7, "ko": "먼저 앉아 있어 주세요.", "hint": "座る→座って / 先に", "jp": "先に座っていてください。", "kana": "さきにすわっていてください。", "by": "claude"}, {"no": 8, "ko": "(친구에게) 먼저 앉아 있어.", "hint": "ください 생략", "jp": "先に座っていて。", "kana": "さきにすわっていて。", "by": "claude"}, {"no": 9, "ko": "카페에서 커피를 마시고 있어 주세요.", "hint": "飲む→飲んで", "jp": "カフェでコーヒーを飲んでいてください。", "kana": "カフェでコーヒーをのんでいてください。", "by": "claude"}, {"no": 10, "ko": "수영장에서 수영하고 있어 주세요.", "hint": "泳ぐ→泳いで", "jp": "プールで泳いでいてください。", "kana": "プールでおよいでいてください。", "by": "claude"}, {"no": 11, "ko": "헬스장에서 운동하고 있어 주세요.", "hint": "運動する→運動して", "jp": "ジムで運動していてください。", "kana": "ジムでうんどうしていてください。", "by": "claude"}, {"no": 12, "ko": "추우니까 카페에 들어가 있어 주세요.", "hint": "寒いので / 入る→入って", "jp": "寒いので、カフェに入っていてください。", "kana": "さむいので、カフェにはいっていてください。", "by": "claude"}, {"no": 13, "ko": "헬스장은 어디예요?", "hint": "ジム", "jp": "ジムはどこですか。", "kana": "ジムはどこですか。", "by": "claude"}, {"no": 14, "ko": "카페는 어디예요?", "hint": "カフェ", "jp": "カフェはどこですか。", "kana": "カフェはどこですか。", "by": "claude"}, {"no": 15, "ko": "화장실은 어디예요?", "hint": "トイレ", "jp": "トイレはどこですか。", "kana": "トイレはどこですか。", "by": "claude"}, {"no": 16, "ko": "이탈리안 레스토랑은 어디예요?", "hint": "イタリアン / レストラン", "jp": "イタリアンのレストランはどこですか。", "kana": "イタリアンのレストランはどこですか。", "by": "claude"}, {"no": 17, "ko": "수영장은 어디예요?", "hint": "プール", "jp": "プールはどこですか。", "kana": "プールはどこですか。", "by": "claude"}, {"no": 18, "ko": "시계 매장은 어디예요?", "hint": "時計売り場", "jp": "時計売り場はどこですか。", "kana": "とけいうりばはどこですか。", "by": "claude"}, {"no": 19, "ko": "헬스장은 3층에 있습니다.", "hint": "三階 / ございます", "jp": "ジムは三階にございます。", "kana": "ジムはさんがいにございます。", "by": "claude"}, {"no": 20, "ko": "카페는 1층에 있습니다.", "hint": "一階", "jp": "カフェは一階にございます。", "kana": "カフェはいっかいにございます。", "by": "claude"}, {"no": 21, "ko": "화장실은 4층에 있습니다.", "hint": "四階", "jp": "トイレは四階にございます。", "kana": "トイレはよんかいにございます。", "by": "claude"}, {"no": 22, "ko": "수영장은 지하 1층에 있습니다.", "hint": "地下一階", "jp": "プールは地下一階にございます。", "kana": "プールはちかいっかいにございます。", "by": "claude"}, {"no": 23, "ko": "에스컬레이터는 저쪽에 있습니다.", "hint": "あちら", "jp": "エスカレーターはあちらにございます。", "kana": "エスカレーターはあちらにございます。", "by": "claude"}, {"no": 24, "ko": "화장실은 여기로 곧장 가서 오른쪽에 있습니다.", "hint": "まっすぐ / 右 / お手洗い", "jp": "お手洗いは、ここをまっすぐ行って、右にございます。", "kana": "おてあらいは、ここをまっすぐいって、みぎにございます。", "by": "claude"}, {"no": 25, "ko": "미안해요, 10분 정도 늦을 것 같아요. 카페에서 기다리고 있어 주세요.", "hint": "2문형 합치기", "jp": "すみません、十分くらい遅れそうです。カフェで待っていてください。", "kana": "すみません、じゅっぷんくらいおくれそうです。カフェでまっていてください。", "by": "claude"}, {"no": 26, "ko": "이탈리안 레스토랑은 2층에 있습니다. 먼저 앉아 있어 주세요.", "hint": "2문형 합치기", "jp": "イタリアンのレストランは二階にございます。先に座っていてください。", "kana": "イタリアンのレストランはにかいにございます。さきにすわっていてください。", "by": "claude"}]}, "selftest": [["13", "미안해요, 10분 정도 늦을 것 같아요.", "すみません、十分くらい遅れそうです。", "すみません、じゅっぷんくらいおくれそうです。"], ["14", "1시간 정도 늦을 것 같아.", "一時間くらい遅れそう。", "いちじかんくらいおくれそう。"], ["15", "여기서 기다리고 있어 주세요.", "ここで待っていてください。", "ここでまっていてください。"], ["16", "먼저 앉아 있어.", "先に座っていて。", "さきにすわっていて。"], ["17", "추우니까 카페에 들어가 있어 주세요.", "寒いので、カフェに入っていてください。", "さむいので、カフェにはいっていてください。"], ["18", "괜찮아. 기다릴게.", "大丈夫、待つよ。", "だいじょうぶ、まつよ。"], ["19", "시계 매장은 어디예요?", "時計売り場はどこですか。", "とけいうりばはどこですか。"], ["20", "4층입니다.", "4階でございます。", "よんかいでございます。"], ["21", "저쪽에 에스컬레이터가 있습니다.", "あちらにエスカレーターがございます。", "あちらにエスカレーターがございます。"], ["22", "화장실은 어디예요?", "トイレはどこですか。", "トイレはどこですか。"], ["23", "화장실은 여기로 곧장 가서 오른쪽에 있습니다.", "お手洗いは、ここをまっすぐ行って、右にございます。", "おてあらいは、ここをまっすぐいって、みぎにございます。"], ["24", "2층에 있습니다.", "2階にございます。", "にかいにございます。"]], "teacher_notes": ["012: 遅れる(おくれる)=늦다·지각하다 / 동사 ます형 어간+そうです=~할 것 같아요 (遅れ+そうです)", "012: くらい(=ぐらい)=~정도. 앞에 시간(十分・一時間)을 넣어요 → 十分くらい遅れそうです", "012: わかる=이해해서 알다 / 知る(しる)=지식·정보를 알다", "012: 入っていてください = 入って(て형) + いて(いる의 て형) + ください / 先に座っていて(친구에게는 ください 생략)", "012: ので=~이므로(정중) / から=~니까·~잖아(친구 사이) / だから=그러니까", "012: ごめんなさい(정중) / ごめん(반말) / 座る(すわる)=앉다 / 先(さき)=먼저·앞", "012 문화: ドタキャン=土壇場(どたんば)+キャンセル 줄임말, 직전·당일 취소(노쇼). 일본은 10分前行動(10분 전 도착)이 미덕 → 늦을 것 같으면 미리 연락!", "013: ございます=あります의 정중어 / 〜でございます=です의 정중어 (가게·호텔·안내 방송). 친구에게는 〜にあるよ", "013: お手洗い(おてあらい)=손 씻는 곳=화장실 (トイレ보다 정중) / 売る(うる)=팔다 → 売り場(うりば)=매장", "013: まっすぐ=곧장·직진 (예: まっすぐ行きます) / この=이 / あの=저 / どの=어느·어떤 / こちら=이쪽", "013 문화: デパ地下(でぱちか)=デパート+地下, 백화점 지하 식품 매장 / グルメ=맛집 → デパ地下グルメ", "읽기: 一階いっかい 二階にかい 三階さんがい 四階よんかい 地下一階ちかいっかい / 五分ごふん 十分じゅっぷん 二十分にじゅっぷん 三十分さんじゅっぷん 一時間いちじかん", "て형 만들기(프린트): 1그룹 く→いて ぐ→いで む·ぶ·ぬ→んで す→して う·つ·る→って ★行く→行って / 2그룹 る→て / 3그룹 する→して・来る→来て"], "slot": {"times": [["5분", "五分", "ごふん"], ["10분", "十分", "じゅっぷん"], ["15분", "十五分", "じゅうごふん"], ["20분", "二十分", "にじゅっぷん"], ["30분", "三十分", "さんじゅっぷん"], ["1시간", "一時間", "いちじかん"]], "places": [["헬스장", "ジム", "ジム"], ["수영장", "プール", "プール"], ["카페", "カフェ", "カフェ"], ["화장실", "トイレ", "トイレ"], ["이탈리안 레스토랑", "イタリアンのレストラン", "イタリアンのレストラン"], ["시계 매장", "時計売り場", "とけいうりば"], ["커피숍", "コーヒーショップ", "コーヒーショップ"], ["가게", "お店", "おみせ"]], "floors": [["1층", "一階", "いっかい"], ["2층", "二階", "にかい"], ["3층", "三階", "さんがい"], ["4층", "四階", "よんかい"], ["지하 1층", "地下一階", "ちかいっかい"]], "te": [["여기서 기다리고 있어 주세요.", "ここで待っていてください。", "ここでまっていてください。"], ["먼저 앉아 있어 주세요.", "先に座っていてください。", "さきにすわっていてください。"], ["카페에 들어가 있어 주세요.", "カフェに入っていてください。", "カフェにはいっていてください。"], ["카페에서 커피를 마시고 있어 주세요.", "カフェでコーヒーを飲んでいてください。", "カフェでコーヒーをのんでいてください。"], ["헬스장에서 운동하고 있어 주세요.", "ジムで運動していてください。", "ジムでうんどうしていてください。"], ["수영장에서 수영하고 있어 주세요.", "プールで泳いでいてください。", "プールでおよいでいてください。"], ["(친구에게) 먼저 앉아 있어.", "先に座っていて。", "さきにすわっていて。"], ["(친구에게) 여기서 기다리고 있어.", "ここで待っていて。", "ここでまっていて。"], ["(친구에게) 카페에 들어가 있어.", "カフェに入っていて。", "カフェにはいっていて。"], ["(친구에게) 커피 마시고 있어.", "コーヒーを飲んでいて。", "コーヒーをのんでいて。"]]}, "latest": ["012", "013"]};
+var RT_SLOT=RT_L1230.slot;
+RT_L1230.scenes.forEach(function(x){RT_DATA.scenes.push(x);});
+RT_DATA.homework_sets.unshift(RT_L1230.homework_set);
+RT_DATA.selftest=(RT_DATA.selftest||[]).concat(RT_L1230.selftest);
+RT_DATA.teacher_notes=RT_L1230.teacher_notes.concat(RT_DATA.teacher_notes||[]);
+RT_DATA.latest=RT_L1230.latest;
+RT_FORMS.unshift(["teite","〜ていてください"],["sou","〜そうです"]);
+S.rt.cscope="new";S.rt.cmode="slot";S.rt.cf="teite";
+
+function rtConj(jp,kana,form){
+  var c,m;
+  if(form==="teite"){c=conjugate(jp,kana,"te");return {jp:c.jp+"いてください",kana:c.kana+"いてください",g:c.g};}
+  if(form==="sou"){m=conjugate(jp,kana,"masu");return {jp:m.jp.slice(0,-2)+"そうです",kana:m.kana.slice(0,-2)+"そうです",g:m.g};}
+  return conjugate(jp,kana,form);
+}
+function rtNewVerbs(){
+  var out=[],seen={},ids=RT_DATA.latest||[],i,j,sc,v;
+  for(i=0;i<ids.length;i++){sc=rtScene(ids[i]);if(!sc)continue;
+    for(j=0;j<(sc.vocab||[]).length;j++){v=sc.vocab[j];
+      if(v[3]==="v"&&!seen[v[0]]&&/(る|う|く|ぐ|す|つ|ぬ|ぶ|む)$/.test(v[1])){seen[v[0]]=1;out.push({jp:v[0],kana:v[1],ko:v[2]});}}}
+  return out;
+}
+function rtUn(s){
+  var c=s.charCodeAt(s.length-1);
+  if(c<0xAC00||c>0xD7A3)return "는";
+  return ((c-0xAC00)%28)?"은":"는";
+}
+function rtSlotAll(kind){
+  var D=RT_SLOT,o=[],i,j,t,p,f;
+  function mk(ko,jp,kana,hint){o.push({key:"s|"+jp,ko:ko,jp:jp,kana:kana,hint:"문형: "+hint,label:"일본어로 말해 보세요"});}
+  if(kind==="late")for(i=0;i<D.times.length;i++){t=D.times[i];
+    mk("미안해요, "+t[0]+" 정도 늦을 것 같아요.","すみません、"+t[1]+"くらい遅れそうです。","すみません、"+t[2]+"くらいおくれそうです。","〜くらい遅れそうです");
+    mk("(친구에게) 미안, "+t[0]+" 정도 늦을 것 같아.","ごめん、"+t[1]+"くらい遅れそう。","ごめん、"+t[2]+"くらいおくれそう。","〜くらい遅れそう (반말)");}
+  if(kind==="te")for(i=0;i<D.te.length;i++)mk(D.te[i][0],D.te[i][1],D.te[i][2],"〜ていてください");
+  if(kind==="where")for(i=0;i<D.places.length;i++){p=D.places[i];
+    mk(p[0]+rtUn(p[0])+" 어디예요?",p[1]+"はどこですか。",p[2]+"はどこですか。","〜はどこですか");}
+  if(kind==="floor")for(i=0;i<D.places.length;i++)for(j=0;j<D.floors.length;j++){p=D.places[i];f=D.floors[j];
+    mk(p[0]+rtUn(p[0])+" "+f[0]+"에 있습니다.",p[1]+"は"+f[1]+"にございます。",p[2]+"は"+f[2]+"にございます。","〜にございます");}
+  return o;
+}
+function rtSlotItems(kind){
+  if(kind==="mix")return shuffle(shuffle(rtSlotAll("late")).slice(0,2).concat(shuffle(rtSlotAll("te")).slice(0,3),shuffle(rtSlotAll("where")).slice(0,2),shuffle(rtSlotAll("floor")).slice(0,3)));
+  return shuffle(rtSlotAll(kind)).slice(0,10);
+}
+function rtSlotView(){
+  if(S.rt.f&&S.rt.f.kind==="slot")return rtFlashView();
+  var h='<div class="card"><div class="tag mono">문장 만들기 (칸 바꿔 말하기)</div><div class="body" style="font-size:20px">오늘 수업의 4가지 문형에서 시간·장소·층을 바꿔 가며 말해요. 한국어를 보고 일본어로 먼저 말해 본 다음 정답을 확인하세요. 10문장씩 나와요.</div></div>';
+  var L=[["late","〜くらい遅れそうです","시간 바꿔 말하기 (10分·一時間…)"],["te","〜ていてください","기다려·앉아·들어가 있어 주세요"],["where","〜はどこですか","장소 바꿔 묻기"],["floor","〜にございます","장소 × 층 바꿔 답하기"],["mix","4문형 섞어서","한 번에 10문장"]],i;
+  for(i=0;i<L.length;i++)h+='<button class="opt" data-a="rtslot" data-v="'+L[i][0]+'"><b>'+esc(L[i][1])+'</b><span class="optk">'+esc(L[i][2])+'</span></button>';
+  h+='<div class="note" style="margin-top:12px">틀린 문장은 \'모르겠어요\'를 누르면 끝에 다시 나와요. 숙제 탭에서는 직접 써 보고 모범 답안과 비교할 수 있어요.</div>';
+  return h;
+}
+function rtHomeRows(){
+  var ids=RT_DATA.latest||[],pt=0,pd=0,hn=0,hd=0,i,j,k,p,pr,sc,sets,set=null;
+  for(i=0;i<ids.length;i++){sc=rtScene(ids[i]);if(!sc)continue;
+    for(j=0;j<(sc.patterns||[]).length;j++){p=sc.patterns[j];
+      for(k=0;k<(p.ex||[]).length;k++){pt++;pr=S.rtprog["p|"+p.ex[k][0]];if(pr&&pr.ok>0)pd++;}}}
+  sets=rtHwSets();for(i=0;i<sets.length;i++)if(sets[i].id==="hw-1230")set=sets[i];
+  if(set){hn=set.items.length;for(i=0;i<hn;i++)if(S.rthw[set.id+"|"+set.items[i].no]==="ok")hd++;}
+  function bar(a,b){return '<span class="mini"><span class="mb"><em style="width:'+(b?Math.min(100,a/b*100):0)+'%"></em></span>'+a+' / '+b+'</span>';}
+  return '<div class="todo'+(pt&&pd>=pt?" ok":"")+'"><span class="n">★</span><span class="t"><b>오늘 수업 · 패턴 말하기</b>'+
+      '<i>리얼톡 012·013 문장을 일본어로 말해 보기</i>'+bar(pd,pt)+'</span>'+
+      '<button class="btn sm" data-a="goto" data-v="rt:pat">말하기</button></div>'+
+    '<div class="todo"><span class="n">★</span><span class="t"><b>문장 만들기 · 칸 바꿔 말하기</b>'+
+      '<i>시간·장소·층을 바꿔 가며 10문장</i></span>'+
+      '<button class="btn sm" data-a="goto" data-v="rt:slot">연습</button></div>'+
+    '<div class="todo'+(hn&&hd>=hn?" ok":"")+'"><span class="n">★</span><span class="t"><b>수업 숙제 · 작문</b>'+
+      '<i>직접 써 보고 모범 답안과 비교</i>'+bar(hd,hn)+'</span>'+
+      '<button class="btn sm" data-a="goto" data-v="rt:hw">작문</button></div>';
+}
+
 RT_DATA.scenes.forEach(function(x){x.id=("00"+x.id).slice(-3);});
 function rtScenes(){var o=RT_DATA.scenes.slice(),k;for(k in S.rtles)if(S.rtles.hasOwnProperty(k))o.push(S.rtles[k]);return o;}
 function rtScene(id){var a=rtScenes(),i;for(i=0;i<a.length;i++)if(a[i].id===id)return a[i];return null;}
@@ -8486,8 +8560,8 @@ function viewRt(){
 /* ---------- 장면 ---------- */
 function rtSceneList(){
   var a=rtScenes(),h='<div class="note" style="margin-top:0;margin-bottom:12px">책 『리얼톡 일상생활 편』을 장면별로 정리했어요. 장면을 눌러 대화를 듣고, 단어와 패턴을 익히세요.</div>',i,x;
-  for(i=0;i<a.length;i++){x=a[i];
-    h+='<button class="opt" data-a="rtopen" data-v="'+esc(x.id)+'"><b>'+esc(x.id.replace(/^u/,"")+" "+x.title)+'</b><span class="optk">'+esc((x.titleKana||"")+" · "+(x.ko||"")+" · 단어 "+(x.vocab||[]).length+" · 패턴 "+(x.patterns||[]).length)+'</span></button>';}
+  for(i=a.length-1;i>=0;i--){x=a[i];
+    h+='<button class="opt" data-a="rtopen" data-v="'+esc(x.id)+'"><b>'+((RT_DATA.latest||[]).indexOf(x.id)>=0?"★ ":"")+esc(x.id.replace(/^u/,"")+" "+x.title)+'</b><span class="optk">'+esc((x.titleKana||"")+" · "+(x.ko||"")+" · 단어 "+(x.vocab||[]).length+" · 패턴 "+(x.patterns||[]).length)+'</span></button>';}
   var n=RT_DATA.teacher_notes||[];
   if(n.length){h+='<div class="card" style="margin-top:14px"><div class="tag mono">선생님 수업 메모</div><div class="body" style="font-size:20px">';
     for(i=0;i<n.length;i++)h+='• '+esc(n[i])+'<br>';h+='</div></div>';}
@@ -8578,8 +8652,8 @@ function rtFlashAct(a){
 }
 /* ---------- 단어 ---------- */
 function rtWordItems(sid){
-  var a=sid==="all"?rtScenes():[rtScene(sid)],out=[],i,j,v,k;
-  for(i=0;i<a.length;i++)if(a[i])for(j=0;j<(a[i].vocab||[]).length;j++){v=a[i].vocab[j];k="w|"+v[0]+"|"+v[1];
+  var a=sid==="all"?rtScenes():[rtScene(sid)],out=[],i,j,v,k,seen={};
+  for(i=0;i<a.length;i++)if(a[i])for(j=0;j<(a[i].vocab||[]).length;j++){v=a[i].vocab[j];k="w|"+v[0]+"|"+v[1];if(seen[k])continue;seen[k]=1;
     out.push({key:k,jp:v[0],kana:v[1],ko:v[2],pos:v[3],label:"일본어로 말해 보세요"});}
   return out;
 }
@@ -8603,6 +8677,7 @@ function rtWordView(){
 function rtKnown(sc){var c=0,j,p;for(j=0;j<(sc.vocab||[]).length;j++){p=S.rtprog["w|"+sc.vocab[j][0]+"|"+sc.vocab[j][1]];if(p&&p.ok>=2&&p.ok>p.ng)c++;}return c;}
 /* ---------- 변형 ---------- */
 function rtVerbs(){
+  if(S.rt.cscope==="new"){var nv=rtNewVerbs();if(nv.length)return nv;}
   var out=[],seen={},i,j,sc,v,hv=RT_DATA.homework["가능형"].verbs.concat(RT_DATA.homework["가능형·의지형"].verbs);
   for(i=0;i<hv.length;i++){if(seen[hv[i][0]])continue;seen[hv[i][0]]=1;out.push({jp:hv[i][0],kana:hv[i][1],ko:hv[i][2]});}
   var a=rtScenes();
@@ -8613,7 +8688,7 @@ function rtVerbs(){
 function rtMakeConj(){
   var vs=rtVerbs();if(S.rt.cf==="vol")vs=vs.filter(function(x){return !/(ある)$/.test(x.jp);});
   var w=vs[Math.floor(Math.random()*vs.length)],form=S.rt.cf,c,ans,opts,cand=[],fs,i,g;
-  c=conjugate(w.jp,w.kana,form);ans=c;g=c.g;
+  c=rtConj(w.jp,w.kana,form);ans=c;g=c.g;
   function add(o){if(o&&o.jp!==ans.jp&&o.kana!==ans.kana&&!cand.some(function(x){return x.kana===o.kana;}))cand.push(o);}
   if(form==="poten"){
     var k=w.kana,jpv=w.jp;
@@ -8626,28 +8701,32 @@ function rtMakeConj(){
     if(g===2){add({jp:jj.slice(0,-1)+"ろう",kana:kk.slice(0,-1)+"ろう"});}
     if(g===1){add({jp:jj.slice(0,-1)+"よう",kana:kk.slice(0,-1)+"よう"});add({jp:jj.slice(0,-1)+"る",kana:kk.slice(0,-1)+"る"});}
     if(g===3&&/する$/.test(jj)){add({jp:jj.slice(0,-2)+"すよう",kana:kk.slice(0,-2)+"すよう"});}}
+  if(form==="teite"){var tt=conjugate(w.jp,w.kana,"te");add({jp:tt.jp+"ください",kana:tt.kana+"ください"});add({jp:tt.jp+"います",kana:tt.kana+"います"});add({jp:tt.jp+"いません",kana:tt.kana+"いません"});}
+  if(form==="sou"){var mm=conjugate(w.jp,w.kana,"masu");add({jp:w.jp+"そうです",kana:w.kana+"そうです"});add({jp:mm.jp,kana:mm.kana});add({jp:mm.jp.slice(0,-2)+"たいです",kana:mm.kana.slice(0,-2)+"たいです"});}
   fs=shuffle(["masu","te","ta","nai","tai","caus","pass","poten"].filter(function(x){return x!==form;}));
   for(i=0;i<fs.length&&cand.length<5;i++){var o=conjugate(w.jp,w.kana,fs[i]);add({jp:o.jp,kana:o.kana});}
   opts=shuffle([{jp:ans.jp,kana:ans.kana,ok:1}].concat(shuffle(cand).slice(0,3).map(function(x){x.ok=0;return x;})));
   S.rt.cq={w:w,form:form,ans:ans,opts:opts,g:g};S.rt.cpick=null;
 }
 function rtConjView(){
-  var h='<div class="chips" style="margin-bottom:10px"><button class="chip sm" data-on="'+(S.rt.cmode==="verb"?1:0)+'" data-a="rtcmode" data-v="verb">동사 변형</button><button class="chip sm" data-on="'+(S.rt.cmode==="sent"?1:0)+'" data-a="rtcmode" data-v="sent">가능형 문장 바꾸기</button></div>';
+  var h='<div class="chips" style="margin-bottom:10px"><button class="chip sm" data-on="'+(S.rt.cmode==="slot"?1:0)+'" data-a="rtcmode" data-v="slot">문장 만들기</button><button class="chip sm" data-on="'+(S.rt.cmode==="verb"?1:0)+'" data-a="rtcmode" data-v="verb">동사 변형</button><button class="chip sm" data-on="'+(S.rt.cmode==="sent"?1:0)+'" data-a="rtcmode" data-v="sent">가능형 문장 바꾸기</button></div>';
   var i;
+  if(S.rt.cmode==="slot")return h+rtSlotView();
   if(S.rt.cmode==="sent"){
     if(S.rt.f&&S.rt.f.kind==="csent")return rtFlashView();
     h+='<div class="card"><div class="tag mono">가능형 규칙</div><div class="body" style="font-size:20px">';
     var r=RT_DATA.homework["가능형"].rule;for(i=0;i<r.length;i++)h+='• '+esc(r[i])+'<br>';
     h+='</div></div><div class="row"><button class="btn go" data-a="rtcsent">문장 11개 연습하기</button></div>';
     return h;}
+  h+='<div class="chips" style="margin-bottom:10px"><button class="chip sm" data-on="'+(S.rt.cscope==="new"?1:0)+'" data-a="rtcscope" data-v="new">오늘 수업 동사</button><button class="chip sm" data-on="'+(S.rt.cscope==="all"?1:0)+'" data-a="rtcscope" data-v="all">전체 동사</button></div>';
   h+='<div class="chips" style="margin-bottom:10px">';
   for(i=0;i<RT_FORMS.length;i++)h+='<button class="chip sm" data-on="'+(S.rt.cf===RT_FORMS[i][0]?1:0)+'" data-a="rtcf" data-v="'+RT_FORMS[i][0]+'">'+RT_FORMS[i][1]+'</button>';
   h+='</div>';
   if(!S.rt.cq)rtMakeConj();
   var q=S.rt.cq,fl=(RT_FORMS.filter(function(x){return x[0]===q.form;})[0]||[])[1];
-  h+='<div class="card" style="text-align:center"><div class="tag mono">'+esc(fl)+'으로 바꾸면?</div>'+rtPron(q.w.jp,q.w.kana)+
+  h+='<div class="card" style="text-align:center"><div class="tag mono">'+esc(fl)+(fl.charCodeAt(fl.length-1)>=44032?'으로':'(으)로')+' 바꾸면?</div>'+rtPron(q.w.jp,q.w.kana)+
      '<div style="font-size:46px;font-weight:900">'+esc(q.w.jp)+'</div><div class="vko">'+esc(q.w.ko)+'</div>'+
-     '<div class="note">'+q.g+'그룹 동사'+(q.g===3?' · 불규칙':(q.form==="vol"?(q.g===1?' · 끝소리 う단 → お단 + う':' · る를 떼고 + よう'):(q.g===1?' · 끝소리 う단 → え단 + る':' · る를 떼고 + られる')))+'</div>'+
+     '<div class="note">'+q.g+'그룹 동사'+(q.form==="teite"?' · て형 + いてください (그 상태로 있어 주세요)':q.form==="sou"?' · ます형 어간 + そうです (~할 것 같아요)':q.g===3?' · 불규칙':(q.form==="vol"?(q.g===1?' · 끝소리 う단 → お단 + う':' · る를 떼고 + よう'):(q.g===1?' · 끝소리 う단 → え단 + る':' · る를 떼고 + られる')))+'</div>'+
      '<div class="note" style="margin-top:4px">'+S.rt.cscore[0]+' / '+S.rt.cscore[1]+' 정답</div></div>';
   for(i=0;i<q.opts.length;i++){var o=q.opts[i],cl="opt";
     if(S.rt.cpick!==null){if(o.ok)cl+=" right";else if(S.rt.cpick===i)cl+=" wrong";}
@@ -8671,7 +8750,7 @@ function rtPatView(){
   var h='<div class="chips" style="margin-bottom:10px"><button class="chip sm" data-on="'+(S.rt.pmode==="pat"?1:0)+'" data-a="rtpmode" data-v="pat">패턴 말하기</button><button class="chip sm" data-on="'+(S.rt.pmode==="test"?1:0)+'" data-a="rtpmode" data-v="test">셀프 테스트</button></div>',i,a,n;
   if(S.rt.pmode==="test"){
     var t=RT_DATA.selftest||[];
-    h+='<div class="card"><div class="tag mono">셀프 테스트 (책 p.26–27)</div><div class="body" style="font-size:20px">한국어를 보고 일본어로 말해 본 뒤 정답을 확인해요. '+t.length+'문제.</div><div class="row"><button class="btn go" data-a="rttest">시작하기</button></div></div>';
+    h+='<div class="card"><div class="tag mono">셀프 테스트 (장면 1~13)</div><div class="body" style="font-size:20px">한국어를 보고 일본어로 말해 본 뒤 정답을 확인해요. '+t.length+'문제.</div><div class="row"><button class="btn go" data-a="rttest">시작하기</button></div></div>';
     return h;}
   h+='<div class="card"><div class="tag mono">패턴 말하기</div><div class="body" style="font-size:20px">패턴 예문의 한국어를 보고 일본어로 말해 보세요. 10문장씩 나와요.</div></div>';
   n=rtPatItems("all").length;
@@ -8799,6 +8878,8 @@ function rtAct(a,v){
   else if(a==="rtfshow"||a==="rtfok"||a==="rtfng"||a==="rtfagain"){rtFlashAct(a);}
   else if(a==="rtfend"){S.rt.f=null;}
   else if(a==="rtcmode"){S.rt.cmode=v;S.rt.f=null;}
+  else if(a==="rtcscope"){S.rt.cscope=v;S.rt.cq=null;S.rt.cscore=[0,0];}
+  else if(a==="rtslot"){rtStartFlash("slot","문장 만들기",rtSlotItems(v),"ko");}
   else if(a==="rtcf"){S.rt.cf=v;S.rt.cq=null;S.rt.cscore=[0,0];}
   else if(a==="rtcpick"){if(S.rt.cpick===null){var ix=parseInt(v,10);S.rt.cpick=ix;S.rt.cscore[1]++;if(S.rt.cq.opts[ix].ok)S.rt.cscore[0]++;}}
   else if(a==="rtcnext"){S.rt.cq=null;}
@@ -8824,7 +8905,7 @@ function render(){
   var done=Object.keys(S.course).length,h="";
   h+='<div class="head"><div class="h1">日本語トレーナー<small class="mono">nihongo trainer</small></div>'+
      '<div class="cnt mono"><b>'+(done*10)+'</b>배운 단어 / 140</div></div>';
-  var tabs=[["home","홈"],["gram","문법"],["yb","연습"],["vocab","단어"],["talk","회화"],["rt","수업"],["n4","N4"]];
+  var tabs=[["home","홈"],["rt","수업"],["talk","회화"],["gram","문법"],["yb","연습"],["vocab","단어"],["n4","N4"]];
   h+='<div class="nav">';
   for(var i=0;i<tabs.length;i++)h+='<button data-on="'+(S.tab===tabs[i][0]?1:0)+'" data-a="tab" data-v="'+tabs[i][0]+'">'+tabs[i][1]+'</button>';
   h+='</div>';
@@ -9443,7 +9524,7 @@ document.addEventListener("click",function(ev){
   unlockAudio();
 
   if(/^n4[a-z]+$/.test(a)){n4Act(a,v);return;}
-  if(a.indexOf("rt")===0&&/^rt(sub|open|back|fm|rd|ko|dir|word|wgo|pgo|test|pmode|csent|fshow|fok|fng|fagain|fend|cmode|cf|cpick|cnext|mic|hw[a-z]*|hfilt|addgo|del|sendmy)$/.test(a)){rtAct(a,v);return;}
+  if(a.indexOf("rt")===0&&/^rt(sub|open|back|fm|rd|ko|dir|word|wgo|pgo|test|pmode|csent|fshow|fok|fng|fagain|fend|cmode|cf|cscope|slot|cpick|cnext|mic|hw[a-z]*|hfilt|addgo|del|sendmy)$/.test(a)){rtAct(a,v);return;}
   if(a==="diag"){soundCheck();return;}
   if(a==="gcopen"){S.gc=true;S.gcIdx=parseInt(v,10);window.scrollTo(0,0);render();return;}
   if(a==="gko"){S.gKo=!S.gKo;render();return;}
@@ -9580,6 +9661,8 @@ document.addEventListener("click",function(ev){
     if(gt==="gram"){S.gc=false;S.gGrp=null;}
     if(gt==="talk"&&gs){S.tSub=gs;S.rdIdx=null;}
     if(gt==="n4"&&gs){S.n4u.sub=gs;S.n4u.msg="";}
+    if(gt==="rt"&&gs){S.rt.f=null;S.rt.hset=null;S.rt.hi=null;S.rt.sid=null;S.rt.msg="";
+      if(gs==="slot"){S.rt.sub="conj";S.rt.cmode="slot";}else S.rt.sub=gs;}
     window.scrollTo(0,0);render();return;}
   if(a==="rdopen"){rdStop();S.rdIdx=parseInt(v,10);rdMarkRead(READS[S.rdIdx]);window.scrollTo(0,0);render();return;}
   if(a==="rdclose"){rdStop();S.rdIdx=null;window.scrollTo(0,0);render();return;}
